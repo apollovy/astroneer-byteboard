@@ -33,6 +33,7 @@ struct CatalogItem {
     std::optional<std::string> descRu;
     std::optional<std::string> descEn;
     std::string printer;  // printer key (taxonomy.h)
+    std::vector<std::string> additionalPrinters;  // other printers that can make this item
     Value seq;            // CategorySequenceNumber, or 0
     Value varSeq;         // VariationSequenceNumber, or 0
     Value cost;           // UnlockCost in bytes, 1000 when the asset leaves it out

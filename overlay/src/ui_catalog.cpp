@@ -302,7 +302,7 @@ void DrawDetail(UiState& ui, const Live& live) {
     } else {
         KeyValue(T("Откуда", "Source"), UnlockText(*selected));
     }
-    KeyValue(T("Печать", "Printer"), LabelOf(Printers()[selected->printerIndex]));
+    KeyValue(T("Печать", "Printer"), PrinterLabelsOf(*selected));
     if (!selected->dlc.empty()) KeyValue("DLC", selected->dlc);
     KeyValue(T("Группа", "Group"), LabelOf(Groups()[selected->groupIndex]) + " › " + SubgroupOf(*selected));
     if (!selected->ingredients.empty()) {

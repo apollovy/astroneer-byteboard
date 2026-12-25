@@ -3,7 +3,9 @@
 // overlay lists them. This is the one source of them: the overlay gets groups and printers through
 // taxonomy.tsv.
 #include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace rd::extract {
 
@@ -34,8 +36,8 @@ std::span<const Printer> Printers();
 // The printer whose ItemCategory asset is named category ("ItemCategory_SmFab"), or nullptr.
 const Printer* FindPrinter(std::string_view category);
 
-// The item's actual printer, accounting for catalog category metadata that differs from the game.
-const Printer* FindPrinterForItem(std::string_view id, std::string_view category);
+// Additional printers that can make the item without changing its research category.
+std::vector<std::string> AdditionalPrintersForItem(std::string_view id);
 
 struct Classification {
     const char* group = nullptr;  // null when no rule matches

@@ -150,10 +150,12 @@ mission (`AstroMissionDataAsset`) for the items it rewards (`ResearchRewards`).
 - `data/catalog.tsv`: UTF-8, tab-separated, one item per line. The first line starts with `#`
   and lists the column names; readers skip lines that start with `#`. Columns:
   `id, classPath, nameRu, nameEn, group, subgroup, printer, cost, recipe, icon, description, pickup,
-  unlock, source, dlc, subgroupEn, descriptionEn, recipeEn, sourceEn`.
+  unlock, source, dlc, subgroupEn, descriptionEn, recipeEn, sourceEn, printAlso`.
   `group` is a group key from `taxonomy.tsv`; `printer` is a printer key (`Backpack`, `SmFab`,
-  `MedFab`, `LgFab`); `recipe` is `<count>× <name>` joined by `, `; `icon` is an index into
-  `icons.rgba`; `pickup` is the class path of the item's world actor class. `unlock` says how the item
+  `MedFab`, `LgFab`) used for the research catalog; `printAlso` is an optional comma-separated list
+  of additional printer keys that can make the item; `recipe` is `<count>× <name>` joined by `, `;
+  `icon` is an index into `icons.rgba`; `pickup` is the class path of the item's world actor class.
+  `unlock` says how the item
   is researched: `research` (for bytes), `mission` (hidden until a mission rewards it), `event` (hidden,
   an account-bound event reward) or `hidden` (hidden, unlocked some other way); readers treat an empty
   or unknown value as `research`. `source` is the Russian title of the rewarding mission for `mission`;

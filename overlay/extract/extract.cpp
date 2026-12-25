@@ -27,7 +27,7 @@ namespace fs = std::filesystem;
 constexpr const char* kCatalogColumns[] = {
     "id",     "classPath", "nameRu", "nameEn", "group",      "subgroup",      "printer",  "cost",
     "recipe", "icon",      "description", "pickup", "unlock", "source",       "dlc",      "subgroupEn",
-    "descriptionEn", "recipeEn", "sourceEn"};
+    "descriptionEn", "recipeEn", "sourceEn", "printAlso"};
 
 // "<count>× <name>" joined by ", ", with the ingredient names in one language.
 std::string RecipeText(const std::vector<Ingredient>& recipe, std::string Ingredient::*name) {
@@ -79,6 +79,11 @@ std::string CatalogTsv(const ResearchList& list) {
     for (const ResearchItem& entry : list.items) {
         const CatalogItem& item = *entry.item;
         const auto icon = item.icon ? iconIndex.find(*item.icon) : iconIndex.end();
+        std::string printAlso;
+        for (const std::string& key : item.additionalPrinters) {
+            if (!printAlso.empty()) printAlso += ',';
+            printAlso += key;
+        }
         AppendLine(out, {
                             TsvCell(item.id),
                             OptionalCell(item.classPath),
@@ -99,6 +104,7 @@ std::string CatalogTsv(const ResearchList& list) {
                             TsvCell(entry.descriptionEn),
                             TsvCell(RecipeText(item.recipe, &Ingredient::en)),
                             TsvCell(item.sourceEn),
+                            TsvCell(printAlso),
                         });
     }
     return out;

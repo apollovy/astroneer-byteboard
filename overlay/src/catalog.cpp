@@ -18,11 +18,11 @@ namespace {
 // the columns, so the reader finds each one by name.
 enum Column {
     Id, ClassPath, NameRu, NameEn, GroupKey, Subgroup, PrinterKey, Cost, Recipe, Icon, Description, Pickup,
-    UnlockKind, Source, Dlc, SubgroupEn, DescriptionEn, RecipeEn, SourceEn, ColumnCount
+    UnlockKind, Source, Dlc, SubgroupEn, DescriptionEn, RecipeEn, SourceEn, PrintAlso, ColumnCount
 };
 constexpr const char* kColumnNames[ColumnCount] = {
     "id",     "classPath", "nameRu", "nameEn", "group",      "subgroup",      "printer",  "cost",     "recipe", "icon", "description",
-    "pickup", "unlock",    "source", "dlc",    "subgroupEn", "descriptionEn", "recipeEn", "sourceEn"};
+    "pickup", "unlock",    "source", "dlc",    "subgroupEn", "descriptionEn", "recipeEn", "sourceEn", "printAlso"};
 constexpr Column kRequiredColumns[] = {Id, ClassPath, NameRu, GroupKey, PrinterKey, Cost};
 
 // Where items with a key that taxonomy.tsv does not list are shown.
@@ -202,6 +202,19 @@ bool LoadCatalog() {
         it.groupIndex = groups.Resolve(cell(GroupKey), cat.groups, Group{"", kFallbackGroupLabel, kFallbackGroupLabelEn});
         it.printerIndex = printers.Resolve(cell(PrinterKey), cat.printers,
                                            Printer{"", "", kFallbackPrinterLabel, kFallbackPrinterShort, kFallbackPrinterLabelEn, kFallbackPrinterShortEn});
+        const std::string printAlso = cell(PrintAlso);
+        for (std::string_view key : Split(printAlso, ',')) {
+            key = Trim(key);
+            if (key.empty()) continue;
+            const int additional = printers.Resolve(std::string(key), cat.printers,
+                                                    Printer{"", "", kFallbackPrinterLabel, kFallbackPrinterShort,
+                                                            kFallbackPrinterLabelEn, kFallbackPrinterShortEn});
+            if (additional != it.printerIndex &&
+                std::find(it.additionalPrinterIndices.begin(), it.additionalPrinterIndices.end(), additional) ==
+                    it.additionalPrinterIndices.end()) {
+                it.additionalPrinterIndices.push_back(additional);
+            }
+        }
         it.classKey = ClassKey(it.classPath);
         it.pickupKey = ClassKey(it.pickup);
         it.ingredients = ParseRecipe(it.recipe);
@@ -214,10 +227,15 @@ bool LoadCatalog() {
     // Search finds an item by its texts in every language, whatever the interface shows.
     for (Item& it : cat.items) {
         const Group& group = cat.groups[it.groupIndex];
-        const Printer& printer = cat.printers[it.printerIndex];
+        std::string printerLabels = cat.printers[it.printerIndex].label + " " + cat.printers[it.printerIndex].labelEn;
+        printerLabels += AllTranslations(cat.printers[it.printerIndex].labelEn);
+        for (int index : it.additionalPrinterIndices) {
+            printerLabels += " " + cat.printers[index].label + " " + cat.printers[index].labelEn;
+            printerLabels += AllTranslations(cat.printers[index].labelEn);
+        }
         std::string searchable = it.nameRu + " " + it.nameEn + " " + group.label + " " + group.labelEn + AllTranslations(group.labelEn) +
-                                 " " + it.subgroup + " " + it.subgroupEn + AllTranslations(it.subgroupEn) + " " + printer.label + " " +
-                                 printer.labelEn + AllTranslations(printer.labelEn) + " " + it.recipe + " " + it.recipeEn + " " +
+                                 " " + it.subgroup + " " + it.subgroupEn + AllTranslations(it.subgroupEn) + " " + printerLabels + " " +
+                                 it.recipe + " " + it.recipeEn + " " +
                                  it.source + " " + it.sourceEn + " " + it.dlc;
         for (const auto& [locale, texts] : it.texts) searchable += " " + texts.name + " " + texts.recipe + " " + texts.source;
         it.searchText = Lower(Widen(searchable));
@@ -296,6 +314,20 @@ const std::string& SubgroupOf(const Item& item) { return TLabel(item.subgroup, i
 const std::string& LabelOf(const Group& group) { return TLabel(group.label, group.labelEn); }
 const std::string& LabelOf(const Printer& printer) { return TLabel(printer.label, printer.labelEn); }
 const std::string& ShortLabelOf(const Printer& printer) { return TLabel(printer.shortLabel, printer.shortLabelEn); }
+
+bool CanPrintOn(const Item& item, int printerIndex) {
+    return item.printerIndex == printerIndex ||
+           std::find(item.additionalPrinterIndices.begin(), item.additionalPrinterIndices.end(), printerIndex) !=
+               item.additionalPrinterIndices.end();
+}
+
+std::string PrinterLabelsOf(const Item& item) {
+    std::string labels = LabelOf(g_catalog.printers[item.printerIndex]);
+    for (int index : item.additionalPrinterIndices) {
+        labels += ", " + LabelOf(g_catalog.printers[index]);
+    }
+    return labels;
+}
 
 const std::vector<std::string>& DataLocales() {
     return g_catalog.locales;

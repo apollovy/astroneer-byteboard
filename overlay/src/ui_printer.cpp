@@ -134,7 +134,7 @@ bool StripMessage(const UiState& ui, const Item* currentItem, const Live& live, 
 void DrawPrintStrip(UiState& ui, int printerIndex, const Live& live) {
     const Item* currentItem = nullptr;
     for (const Item& it : Items()) {
-        if (printerIndex >= 0 && it.printerIndex == printerIndex && IsCurrentRecipe(it, live)) currentItem = &it;
+        if (printerIndex >= 0 && CanPrintOn(it, printerIndex) && IsCurrentRecipe(it, live)) currentItem = &it;
     }
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 p = ImGui::GetCursorScreenPos();
@@ -190,7 +190,7 @@ void DrawPrinterList(UiState& ui, int printerIndex, const Live& live) {
     std::vector<Row> ready;
     std::vector<Row> locked;
     for (const Item& it : Items()) {
-        if (it.printerIndex != printerIndex || (!query.empty() && it.searchText.find(query) == std::wstring::npos)) continue;
+        if (!CanPrintOn(it, printerIndex) || (!query.empty() && it.searchText.find(query) == std::wstring::npos)) continue;
         const Status status = StatusOf(it, live);
         (status == Status::Researched ? ready : locked).push_back({&it, status});
     }

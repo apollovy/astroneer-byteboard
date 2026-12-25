@@ -161,7 +161,7 @@ std::optional<CatalogItem> ToCatalogEntry(size_t index, Sources& sources) {
     // "@/Game/Items/ItemTypes/CatalogCategories/ItemCategory_SmFab.ItemCategory_SmFab" -> SmFab; other
     // categories (Exploration, Discovery, the museum's shelves...) are not printed.
     const std::optional<std::string> categoryPath = RefPath(CategoryOf(index, types));
-    const Printer* printer = categoryPath ? FindPrinterForItem(id, ObjectName(*categoryPath)) : nullptr;
+    const Printer* printer = categoryPath ? FindPrinter(ObjectName(*categoryPath)) : nullptr;
     if (!printer) return std::nullopt;
 
     CatalogItem item;
@@ -176,6 +176,7 @@ std::optional<CatalogItem> ToCatalogEntry(size_t index, Sources& sources) {
     item.descRu = sources.texts.Localize(&item.descriptionText, kRussian);
     item.descEn = sources.texts.Localize(&item.descriptionText, kEnglish);
     item.printer = printer->key;
+    item.additionalPrinters = AdditionalPrintersForItem(id);
     const Value* seq = types.CatalogField(index, "CategorySequenceNumber");
     item.seq = Truthy(seq) ? *seq : Value::Number(0);
     const Value* varSeq = types.CatalogField(index, "VariationSequenceNumber");

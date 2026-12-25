@@ -62,6 +62,7 @@ struct Item {
     int icon = -1;          // index into icons.rgba; -1 for none
     int groupIndex = 0;     // into Groups()
     int printerIndex = 0;   // into Printers()
+    std::vector<int> additionalPrinterIndices;  // other printers that can make this item
     std::string classKey;   // ClassKey(classPath): matched against the unlocked list
     std::string pickupKey;  // ClassKey(pickup): matched against the printer's current recipe
     std::vector<Ingredient> ingredients;
@@ -85,6 +86,8 @@ const std::vector<Ingredient>& IngredientsOf(const Item& item);
 const std::string& LabelOf(const Group& group);
 const std::string& LabelOf(const Printer& printer);
 const std::string& ShortLabelOf(const Printer& printer);
+bool CanPrintOn(const Item& item, int printerIndex);
+std::string PrinterLabelsOf(const Item& item);
 
 // The locales data/texts.tsv has texts for (besides Russian and English).
 const std::vector<std::string>& DataLocales();
