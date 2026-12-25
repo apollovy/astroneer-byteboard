@@ -89,8 +89,9 @@ GameAssets ReadGameAssets(const Pak& pak, const Logger& log) {
     std::vector<std::string> warnings;
     std::unordered_set<std::string> classes;  // of the item types read so far
 
-    auto addItemType = [&](const std::string& package, const Asset& asset) {
+    auto addItemType = [&](const std::string& package, const Asset& asset, bool catalogCandidate) {
         ItemType type = ToItemType(package, asset);
+        type.catalogCandidate = catalogCandidate;
         if (type.cls) classes.insert(*type.cls);
         assets.itemTypes.push_back(std::move(type));
         for (const std::string& warning : asset.warnings) warnings.push_back(package + ": " + warning);
@@ -109,7 +110,9 @@ GameAssets ReadGameAssets(const Pak& pak, const Logger& log) {
             const bool missionData = Mentions(uasset, kMissionDataClass);
             if (!itemCandidate && !missionData) continue;
             const Asset asset = ParseAsset(uasset, pak.Read(UexpOf(file)), package);
-            if (file.starts_with(kItemTypesDir) || asset.FindByClass(kCatalogDataClass)) addItemType(package, asset);
+            if (file.starts_with(kItemTypesDir) || asset.FindByClass(kCatalogDataClass)) {
+                addItemType(package, asset, true);
+            }
             if (missionData) {
                 std::vector<Mission> missions = ReadMissions(asset);
                 if (!missions.empty()) missionFiles.push_back({file, std::move(missions)});
@@ -140,7 +143,7 @@ GameAssets ReadGameAssets(const Pak& pak, const Logger& log) {
         }
         try {
             const Asset asset = ParseAsset(pak.Read(file), pak.Read(UexpOf(file)), package);
-            addItemType(package, asset);
+            addItemType(package, asset, false);
         } catch (const std::exception& error) {
             failures.push_back(package + ": " + error.what());
         }

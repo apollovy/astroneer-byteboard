@@ -153,8 +153,13 @@ std::string MissionTitle(const Mission& mission, Localizer& texts, const std::st
 std::optional<CatalogItem> ToCatalogEntry(size_t index, Sources& sources) {
     TypeResolver& types = sources.types;
     const ItemType& type = types.Get(index);
-    // Only item types that define their own catalog data are catalog entries; their children are not.
-    if (!Truthy(type.props.Get("CatalogData"))) return std::nullopt;
+    // Catalog entries normally define their own CatalogData. Some printer variants, including
+    // extender variants, only inherit CatalogData from a base item; those variants still expose
+    // their own Name, ConstructionRecipe and PickupActor and must be kept as separate recipes.
+    const bool hasOwnCatalogData = Truthy(type.props.Get("CatalogData"));
+    const bool hasPrinterRecipe = type.catalogCandidate && Truthy(type.props.Get("Name")) &&
+                                  Truthy(type.props.Get("ConstructionRecipe")) && Truthy(type.props.Get("PickupActor"));
+    if (!hasOwnCatalogData && !hasPrinterRecipe) return std::nullopt;
     const std::string id = IdOf(type.package);
     if (type.package.starts_with(kDevelopersDir)) return std::nullopt;
     if (Truthy(types.CatalogField(index, "bIsCreativeModeOnly")) || IsCreativeOnly(id)) return std::nullopt;
