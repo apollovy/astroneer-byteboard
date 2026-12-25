@@ -15,7 +15,6 @@ struct ItemType {
     std::string package;             // e.g. "/Game/Items/ItemTypes/Components/Generator_Small"
     std::optional<std::string> cls;  // its class path, e.g. ".../Generator_Small.Generator_Small_C"
     std::optional<std::string> sup;  // its parent class path
-    bool catalogCandidate = false;   // package was found by ItemTypes/ or ItemCatalogData scan
     // The class default object's tagged properties (encoding in uasset.h), with the ItemCatalogData
     // subobject's properties under CatalogData.
     Value props;

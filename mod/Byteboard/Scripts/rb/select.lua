@@ -125,35 +125,16 @@ function M.recipeNames(classPath)
         return nil
     end
     local names = { [className] = true }
-    if className:sub(-2) == "_C" then
-        names[className:sub(1, -3)] = true
-    end
-    local function addName(value)
-        local name = uobj.fname(value)
-        if name ~= "?" then
-            names[name] = true
-            if name:sub(-2) == "_C" then
-                names[name:sub(1, -3)] = true
-            end
-        end
-    end
     local defaults = uobj.findValid(packagePath .. ".Default__" .. className)
     if defaults then
         local ok, pickup = pcall(function()
             return defaults.PickupActor
         end)
         if ok then
-            addName(pickup)
-        end
-        local okBase, base = pcall(function()
-            local catalogData = defaults.CatalogData
-            if not uobj.valid(catalogData) then
-                return nil
+            local pickupName = uobj.fname(pickup)
+            if pickupName ~= UNREADABLE then
+                names[pickupName] = true
             end
-            return catalogData.BaseItemType
-        end)
-        if okBase and base then
-            addName(base)
         end
     end
     return names
