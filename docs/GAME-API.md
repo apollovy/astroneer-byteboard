@@ -30,6 +30,8 @@ game. Names are reflection names; all native classes live under `/Script/Astro`.
   `/Game/Items/ItemTypes/`, but not all: rails (`/Game/Vehicles/Rails`), the VTOL, the hoverboard and the
   expansion items (`/Game/U32_Expansion` = Glitchwalkers, `/Game/U36_Expansion`) live elsewhere, so the
   extraction finds item types by their `ItemCatalogData` export anywhere in the pak.
+- `ExtenderBundle` is printed from the backpack even though the game's `CatalogData.Category` says
+  `ItemCategory_SmFab`; the extractor corrects this item-specific mismatch.
 - `bHiddenUntilUnlocked` items are not for sale: the game's catalog hides them until something unlocks
   them, usually a mission. Their `UnlockCost` is often 0 or a placeholder (1 000 000). `bPlayFabAccountBound`
   marks account-bound event rewards (cosmetic shelters). The mod refuses `unlock` for hidden items.

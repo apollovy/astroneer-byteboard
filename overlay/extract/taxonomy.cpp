@@ -168,6 +168,12 @@ const Printer* FindPrinter(std::string_view category) {
     return nullptr;
 }
 
+const Printer* FindPrinterForItem(std::string_view id, std::string_view category) {
+    // The game puts Power Extenders on the backpack printer even though their CatalogData says SmFab.
+    if (id == "ExtenderBundle") return FindPrinter("ItemCategory_Backpack");
+    return FindPrinter(category);
+}
+
 Classification Classify(std::string_view nameEn, std::string_view id) {
     for (std::string_view text : {nameEn, id}) {
         for (const Rule& rule : kRules) {

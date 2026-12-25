@@ -153,9 +153,9 @@ std::string MissionTitle(const Mission& mission, Localizer& texts, const std::st
 std::optional<CatalogItem> ToCatalogEntry(size_t index, Sources& sources) {
     TypeResolver& types = sources.types;
     const ItemType& type = types.Get(index);
-    // Catalog entries normally define their own CatalogData. Some printer variants, including
-    // extender variants, only inherit CatalogData from a base item; those variants still expose
-    // their own Name, ConstructionRecipe and PickupActor and must be kept as separate recipes.
+    // Catalog entries normally define their own CatalogData. Some printer variants only inherit
+    // CatalogData from a base item; those variants still expose their own Name, ConstructionRecipe
+    // and PickupActor and must be kept as separate recipes.
     const bool hasOwnCatalogData = Truthy(type.props.Get("CatalogData"));
     const bool hasPrinterRecipe = type.catalogCandidate && Truthy(type.props.Get("Name")) &&
                                   Truthy(type.props.Get("ConstructionRecipe")) && Truthy(type.props.Get("PickupActor"));
@@ -166,7 +166,7 @@ std::optional<CatalogItem> ToCatalogEntry(size_t index, Sources& sources) {
     // "@/Game/Items/ItemTypes/CatalogCategories/ItemCategory_SmFab.ItemCategory_SmFab" -> SmFab; other
     // categories (Exploration, Discovery, the museum's shelves...) are not printed.
     const std::optional<std::string> categoryPath = RefPath(CategoryOf(index, types));
-    const Printer* printer = categoryPath ? FindPrinter(ObjectName(*categoryPath)) : nullptr;
+    const Printer* printer = categoryPath ? FindPrinterForItem(id, ObjectName(*categoryPath)) : nullptr;
     if (!printer) return std::nullopt;
 
     CatalogItem item;

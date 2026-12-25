@@ -34,6 +34,9 @@ std::span<const Printer> Printers();
 // The printer whose ItemCategory asset is named category ("ItemCategory_SmFab"), or nullptr.
 const Printer* FindPrinter(std::string_view category);
 
+// The item's actual printer, accounting for catalog category metadata that differs from the game.
+const Printer* FindPrinterForItem(std::string_view id, std::string_view category);
+
 struct Classification {
     const char* group = nullptr;  // null when no rule matches
     const char* subgroup = nullptr;
